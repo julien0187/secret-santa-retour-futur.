@@ -1,0 +1,193 @@
+
+
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Le Noël du futur</title>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:radial-gradient(circle,#263c58,#080d19);color:white;font-family:Arial,sans-serif;text-align:center;min-height:100vh;padding:25px 15px}
+
+h1{color:#ffd76a;font-size:30px}
+
+.sub{color:#b9d9f5}
+
+.scene{max-width:520px;margin:25px auto;padding:25px 15px;background:#101d30;border:1px solid #536e8b;border-radius:20px;box-shadow:0 0 30px #1c8bcb55}
+
+.car{font-size:100px;margin:15px 0;filter:drop-shadow(0 0 12px #63d9ff)}
+
+button{border:0;border-radius:12px;padding:16px 25px;background:#e8b94e;color:#171717;font-size:18px;font-weight:bold;cursor:pointer}
+
+button:disabled{opacity:.5}
+
+#status{font-size:21px;min-height:55px;margin:20px 0}
+
+#result{font-size:30px;color:#ffe17a;font-weight:bold;margin:20px 0}
+
+.small{font-size:14px;color:#c5d5e5}
+
+.hidden{display:none}
+
+.flash{animation:flash .4s infinite alternate}
+
+@keyframes flash{from{filter:drop-shadow(0 0 5px #5beaff)}to{filter:drop-shadow(0 0 30px #fff)}
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<h1>🎄 NOËL À 88 MPH 🎄</h1>
+
+<p class="sub">Un cadeau… à travers le temps !</p>
+
+<div class="scene">
+
+  <p>La DeLorean t'attend...</p>
+
+  <div class="car" id="car">🚘</div>
+
+  <div id="status">Attache ta ceinture !</div>
+
+  <button id="start" onclick="startTrip()">DÉMARRER LE VOYAGE</button>
+
+  <div id="result"></div>
+
+  <p id="reminder" class="hidden">📸 Pense à faire une capture d’écran !<br>Et surtout, garde ton secret jusqu'à Noël ! 🤫</p>
+
+  <p id="again" class="small hidden">Ce voyage a déjà été effectué sur cet appareil.</p>
+
+</div>
+
+<p class="small">Joyeux Noël à tous ! ❤️</p>
+
+<script>
+
+const gifts = {
+
+  "nathalie": "Anaïs",
+
+  "jean-claude": "Émilie",
+
+  "anais": "Isabelle",
+
+  "emilie": "Julien",
+
+  "isabelle": "Nathalie",
+
+  "julien": "Jean-Claude"
+
+};
+
+const params = new URLSearchParams(location.search);
+
+const person = (params.get("p") || "").toLowerCase();
+
+const recipient = gifts[person];
+
+const storageKey = "voyage-noel-" + person;
+
+if (!recipient) {
+
+  document.getElementById("status").textContent =
+
+    "Lien invalide. Demande ton lien personnel à l'organisateur.";
+
+  document.getElementById("start").disabled = true;
+
+} else if (localStorage.getItem(storageKey)) {
+
+  document.getElementById("status").textContent = "Tu as déjà découvert ton cadeau !";
+
+  document.getElementById("start").classList.add("hidden");
+
+  document.getElementById("again").classList.remove("hidden");
+
+}
+
+function startTrip() {
+
+  const button = document.getElementById("start");
+
+  const car = document.getElementById("car");
+
+  const status = document.getElementById("status");
+
+  button.disabled = true;
+
+  car.classList.add("flash");
+
+  const year = Math.random() < 0.5 ? "1955" : "2055";
+
+  const messages = [
+
+    "Démarrage du moteur...",
+
+    "Accélération ! 50 mph...",
+
+    "70 mph... 80 mph...",
+
+    "88 MPH !!! ⚡",
+
+    "Voyage dans le temps !",
+
+    "Arrivée en " + year + " !"
+
+  ];
+
+  let i = 0;
+
+  function next() {
+
+    if (i < messages.length) {
+
+      status.textContent = messages[i++];
+
+      setTimeout(next, 1300);
+
+    } else {
+
+      car.classList.remove("flash");
+
+      car.textContent = "🚘🚪";
+
+      status.textContent = "Les portes s'ouvrent...";
+
+      setTimeout(() => {
+
+        document.getElementById("result").textContent =
+
+          "Tu dois offrir un cadeau à : " + recipient + " ! 🎁";
+
+        document.getElementById("reminder").classList.remove("hidden");
+
+        localStorage.setItem(storageKey, "revealed");
+
+      }, 1800);
+
+    }
+
+  }
+
+  next();
+
+}
+
+</script>
+
+</body>
+
+</html>
