@@ -66,9 +66,19 @@ p{color:#f5d9c5}
 
 #overlay.show{opacity:1;visibility:visible}
 
-#overlay .heart{font-size:clamp(35px,8vw,65px);animation:heart 1s infinite alternate}
+#overlay .heart{
 
-#overlay .caption{font-size:clamp(16px,4vw,25px);color:#fff0d0}
+  font-size:clamp(35px,8vw,65px);
+
+  animation:heart 1s infinite alternate
+
+}
+
+#overlay .caption{
+
+  font-size:clamp(16px,4vw,25px);color:#fff0d0
+
+}
 
 #name{
 
@@ -184,9 +194,15 @@ const key = "noel_ladytramp_" + person;
 
 const button = document.getElementById("start");
 
-const iframe = document.getElementById("film");
+let player = null;
+
+let playerReady = false;
+
+let pendingStart = false;
 
 let timer = null;
+
+let revealed = false;
 
 if(!recipient){
 
@@ -202,6 +218,48 @@ if(!recipient){
 
 }
 
+// Initialisation du lecteur YouTube
+
+window.onYouTubeIframeAPIReady = function(){
+
+  player = new YT.Player("film", {
+
+    events: {
+
+      onReady: function(){
+
+        playerReady = true;
+
+        if(pendingStart){
+
+          launchFilm();
+
+        }
+
+      },
+
+      onError: function(){
+
+        button.disabled = false;
+
+        button.textContent = "Erreur vidéo - Réessaie";
+
+      }
+
+    }
+
+  });
+
+};
+
+// Chargement de l'API YouTube
+
+const tag = document.createElement("script");
+
+tag.src = "https://www.youtube.com/iframe_api";
+
+document.head.appendChild(tag);
+
 function startFilm(){
 
   if(!recipient || localStorage.getItem(key)) return;
@@ -210,19 +268,57 @@ function startFilm(){
 
   button.textContent = "❤️ Profite de la scène...";
 
-  // Le film démarre à 50 secondes.
+  pendingStart = true;
 
-  iframe.src =
+  if(playerReady){
 
-    "https://www.youtube-nocookie.com/embed/ilWLsJd_6IU?start=50&autoplay=1&enablejsapi=1&rel=0";
+    launchFilm();
 
-  // 34 secondes après le début demandé : 1 min 24 du film.
+  }
 
-  timer = setTimeout(showName,34000);
+}
+
+function launchFilm(){
+
+  pendingStart = false;
+
+  if(!player) return;
+
+  player.seekTo(50,true);
+
+  player.playVideo();
+
+  // Vérifie le temps réel de la vidéo.
+
+  // Le prénom apparaît à 1 min 24 s.
+
+  timer = setInterval(function(){
+
+    if(revealed || !player || typeof player.getCurrentTime !== "function"){
+
+      return;
+
+    }
+
+    const currentTime = player.getCurrentTime();
+
+    if(currentTime >= 84){
+
+      showName();
+
+    }
+
+  },250);
 
 }
 
 function showName(){
+
+  if(revealed) return;
+
+  revealed = true;
+
+  clearInterval(timer);
 
   document.getElementById("name").textContent = recipient;
 
