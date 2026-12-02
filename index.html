@@ -10,7 +10,7 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Le Noël des amoureux</title>
+<title>Noël des amoureux</title>
 
 <style>
 
@@ -40,7 +40,7 @@ p{color:#f5d9c5}
 
   border-radius:15px;overflow:hidden;
 
-  box-shadow:0 0 30px #e2a04a66
+  box-shadow:0 0 30px #e2a04a66;background:#100b0b
 
 }
 
@@ -50,6 +50,48 @@ p{color:#f5d9c5}
 
 }
 
+#overlay{
+
+  position:absolute;inset:0;z-index:5;
+
+  display:flex;flex-direction:column;justify-content:center;
+
+  align-items:center;background:rgba(30,5,12,.76);
+
+  opacity:0;visibility:hidden;transition:opacity 1s;
+
+  pointer-events:none
+
+}
+
+#overlay.show{opacity:1;visibility:visible}
+
+#overlay .heart{font-size:clamp(35px,8vw,65px);animation:heart 1s infinite alternate}
+
+#overlay .caption{font-size:clamp(16px,4vw,25px);color:#fff0d0}
+
+#name{
+
+  font-size:clamp(35px,9vw,58px);font-weight:bold;
+
+  color:#ffe49a;text-shadow:0 0 12px #ffb13b,0 0 30px #ff8c35;
+
+  animation:appear 1.2s ease
+
+}
+
+@keyframes appear{
+
+  0%{transform:scale(.3);opacity:0}
+
+  70%{transform:scale(1.15);opacity:1}
+
+  100%{transform:scale(1);opacity:1}
+
+}
+
+@keyframes heart{to{transform:scale(1.2)}}
+
 button{
 
   display:block;margin:18px auto;padding:16px 24px;
@@ -58,39 +100,11 @@ button{
 
   background:linear-gradient(135deg,#f6d48b,#bd783b);
 
-  color:#35130e;font-size:17px;font-weight:bold;
-
-  cursor:pointer
+  color:#35130e;font-size:17px;font-weight:bold;cursor:pointer
 
 }
 
 button:disabled{opacity:.5}
-
-#result{
-
-  display:none;margin:25px auto;padding:20px;
-
-  border:2px solid #e6bd72;border-radius:18px;
-
-  background:#481b22;animation:appear 1s ease
-
-}
-
-#result strong{
-
-  display:block;color:#ffe49a;font-size:clamp(32px,8vw,48px);
-
-  margin:15px 0;text-shadow:0 0 18px #ffb13b
-
-}
-
-@keyframes appear{
-
-  from{opacity:0;transform:scale(.6)}
-
-  to{opacity:1;transform:scale(1)}
-
-}
 
 .small{font-size:13px;color:#eac8b9}
 
@@ -104,13 +118,13 @@ button:disabled{opacity:.5}
 
 <h1>❤️ Le Noël des amoureux ❤️</h1>
 
-<p>Installe-toi… une jolie surprise t'attend !</p>
+<p>Une jolie surprise t'attend...</p>
 
 <div class="video">
 
-  <iframe
+  <iframe id="film"
 
-    src="https://www.youtube-nocookie.com/embed/ilWLsJd_6IU?rel=0"
+    src="https://www.youtube-nocookie.com/embed/ilWLsJd_6IU?start=50&enablejsapi=1&rel=0"
 
     title="La Belle et le Clochard - scène des spaghettis"
 
@@ -120,27 +134,27 @@ button:disabled{opacity:.5}
 
   </iframe>
 
+  <div id="overlay">
+
+    <div class="heart">❤️</div>
+
+    <div class="caption">Et la personne qui recevra ton cadeau est...</div>
+
+    <div id="name"></div>
+
+    <div class="caption">🎁 Garde bien le secret !</div>
+
+  </div>
+
 </div>
 
-<p>🍝 Regarde bien la scène jusqu'au fameux baiser… ❤️</p>
+<button id="start" onclick="startFilm()">
 
-<button id="reveal" onclick="showName()">
-
-  ❤️ Révéler mon cadeau
+  🍝 Lancer la scène magique
 
 </button>
 
-<div id="result">
-
-  <p>La personne à qui tu vas offrir ton cadeau est…</p>
-
-  <strong id="name"></strong>
-
-  <p>🎁 Garde bien le secret !</p>
-
-</div>
-
-<p class="small">Pense à faire une capture d'écran pour garder ton prénom ! 🤫</p>
+<p class="small">Pense à faire une capture d'écran ! 🤫</p>
 
 </main>
 
@@ -168,7 +182,11 @@ const recipient = gifts[person];
 
 const key = "noel_ladytramp_" + person;
 
-const button = document.getElementById("reveal");
+const button = document.getElementById("start");
+
+const iframe = document.getElementById("film");
+
+let timer = null;
 
 if(!recipient){
 
@@ -184,17 +202,33 @@ if(!recipient){
 
 }
 
-function showName(){
+function startFilm(){
 
   if(!recipient || localStorage.getItem(key)) return;
 
+  button.disabled = true;
+
+  button.textContent = "❤️ Profite de la scène...";
+
+  // Le film démarre à 50 secondes.
+
+  iframe.src =
+
+    "https://www.youtube-nocookie.com/embed/ilWLsJd_6IU?start=50&autoplay=1&enablejsapi=1&rel=0";
+
+  // 34 secondes après le début demandé : 1 min 24 du film.
+
+  timer = setTimeout(showName,34000);
+
+}
+
+function showName(){
+
   document.getElementById("name").textContent = recipient;
 
-  document.getElementById("result").style.display = "block";
+  document.getElementById("overlay").classList.add("show");
 
   localStorage.setItem(key,"oui");
-
-  button.disabled = true;
 
   button.textContent = "🎄 Joyeux Noël !";
 
