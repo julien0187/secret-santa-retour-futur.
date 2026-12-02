@@ -10,39 +10,89 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
-<title>Le Noël du futur</title>
+<title>Le Noël des amoureux</title>
 
 <style>
 
 *{box-sizing:border-box}
 
-body{margin:0;background:radial-gradient(circle,#263c58,#080d19);color:white;font-family:Arial,sans-serif;text-align:center;min-height:100vh;padding:25px 15px}
+body{
 
-h1{color:#ffd76a;font-size:30px}
+  margin:0;min-height:100vh;padding:25px 14px;
 
-.sub{color:#b9d9f5}
+  background:radial-gradient(circle,#792b27,#210b12);
 
-.scene{max-width:520px;margin:25px auto;padding:25px 15px;background:#101d30;border:1px solid #536e8b;border-radius:20px;box-shadow:0 0 30px #1c8bcb55}
+  color:white;text-align:center;font-family:Georgia,serif
 
-.car{font-size:100px;margin:15px 0;filter:drop-shadow(0 0 12px #63d9ff)}
+}
 
-button{border:0;border-radius:12px;padding:16px 25px;background:#e8b94e;color:#171717;font-size:18px;font-weight:bold;cursor:pointer}
+main{max-width:700px;margin:auto}
+
+h1{color:#ffe5a0;font-size:clamp(28px,7vw,42px)}
+
+p{color:#f5d9c5}
+
+.video{
+
+  position:relative;width:100%;padding-bottom:56.25%;
+
+  height:0;margin:25px auto;border:3px solid #d6a45e;
+
+  border-radius:15px;overflow:hidden;
+
+  box-shadow:0 0 30px #e2a04a66
+
+}
+
+.video iframe{
+
+  position:absolute;inset:0;width:100%;height:100%;border:0
+
+}
+
+button{
+
+  display:block;margin:18px auto;padding:16px 24px;
+
+  border:0;border-radius:35px;
+
+  background:linear-gradient(135deg,#f6d48b,#bd783b);
+
+  color:#35130e;font-size:17px;font-weight:bold;
+
+  cursor:pointer
+
+}
 
 button:disabled{opacity:.5}
 
-#status{font-size:21px;min-height:55px;margin:20px 0}
+#result{
 
-#result{font-size:30px;color:#ffe17a;font-weight:bold;margin:20px 0}
+  display:none;margin:25px auto;padding:20px;
 
-.small{font-size:14px;color:#c5d5e5}
+  border:2px solid #e6bd72;border-radius:18px;
 
-.hidden{display:none}
-
-.flash{animation:flash .4s infinite alternate}
-
-@keyframes flash{from{filter:drop-shadow(0 0 5px #5beaff)}to{filter:drop-shadow(0 0 30px #fff)}
+  background:#481b22;animation:appear 1s ease
 
 }
+
+#result strong{
+
+  display:block;color:#ffe49a;font-size:clamp(32px,8vw,48px);
+
+  margin:15px 0;text-shadow:0 0 18px #ffb13b
+
+}
+
+@keyframes appear{
+
+  from{opacity:0;transform:scale(.6)}
+
+  to{opacity:1;transform:scale(1)}
+
+}
+
+.small{font-size:13px;color:#eac8b9}
 
 </style>
 
@@ -50,29 +100,49 @@ button:disabled{opacity:.5}
 
 <body>
 
-<h1>🎄 NOËL À 88 MPH 🎄</h1>
+<main>
 
-<p class="sub">Un cadeau… à travers le temps !</p>
+<h1>❤️ Le Noël des amoureux ❤️</h1>
 
-<div class="scene">
+<p>Installe-toi… une jolie surprise t'attend !</p>
 
-  <p>La DeLorean t'attend...</p>
+<div class="video">
 
-  <div class="car" id="car">🚘</div>
+  <iframe
 
-  <div id="status">Attache ta ceinture !</div>
+    src="https://www.youtube-nocookie.com/embed/ilWLsJd_6IU?rel=0"
 
-  <button id="start" onclick="startTrip()">DÉMARRER LE VOYAGE</button>
+    title="La Belle et le Clochard - scène des spaghettis"
 
-  <div id="result"></div>
+    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
 
-  <p id="reminder" class="hidden">📸 Pense à faire une capture d’écran !<br>Et surtout, garde ton secret jusqu'à Noël ! 🤫</p>
+    allowfullscreen>
 
-  <p id="again" class="small hidden">Ce voyage a déjà été effectué sur cet appareil.</p>
+  </iframe>
 
 </div>
 
-<p class="small">Joyeux Noël à tous ! ❤️</p>
+<p>🍝 Regarde bien la scène jusqu'au fameux baiser… ❤️</p>
+
+<button id="reveal" onclick="showName()">
+
+  ❤️ Révéler mon cadeau
+
+</button>
+
+<div id="result">
+
+  <p>La personne à qui tu vas offrir ton cadeau est…</p>
+
+  <strong id="name"></strong>
+
+  <p>🎁 Garde bien le secret !</p>
+
+</div>
+
+<p class="small">Pense à faire une capture d'écran pour garder ton prénom ! 🤫</p>
+
+</main>
 
 <script>
 
@@ -92,97 +162,41 @@ const gifts = {
 
 };
 
-const params = new URLSearchParams(location.search);
-
-const person = (params.get("p") || "").toLowerCase();
+const person = (new URLSearchParams(location.search).get("p") || "").toLowerCase();
 
 const recipient = gifts[person];
 
-const storageKey = "voyage-noel-" + person;
+const key = "noel_ladytramp_" + person;
 
-if (!recipient) {
+const button = document.getElementById("reveal");
 
-  document.getElementById("status").textContent =
-
-    "Lien invalide. Demande ton lien personnel à l'organisateur.";
-
-  document.getElementById("start").disabled = true;
-
-} else if (localStorage.getItem(storageKey)) {
-
-  document.getElementById("status").textContent = "Tu as déjà découvert ton cadeau !";
-
-  document.getElementById("start").classList.add("hidden");
-
-  document.getElementById("again").classList.remove("hidden");
-
-}
-
-function startTrip() {
-
-  const button = document.getElementById("start");
-
-  const car = document.getElementById("car");
-
-  const status = document.getElementById("status");
+if(!recipient){
 
   button.disabled = true;
 
-  car.classList.add("flash");
+  button.textContent = "Lien participant non reconnu";
 
-  const year = Math.random() < 0.5 ? "1955" : "2055";
+}else if(localStorage.getItem(key)){
 
-  const messages = [
+  button.disabled = true;
 
-    "Démarrage du moteur...",
+  button.textContent = "Surprise déjà découverte ❤️";
 
-    "Accélération ! 50 mph...",
+}
 
-    "70 mph... 80 mph...",
+function showName(){
 
-    "88 MPH !!! ⚡",
+  if(!recipient || localStorage.getItem(key)) return;
 
-    "Voyage dans le temps !",
+  document.getElementById("name").textContent = recipient;
 
-    "Arrivée en " + year + " !"
+  document.getElementById("result").style.display = "block";
 
-  ];
+  localStorage.setItem(key,"oui");
 
-  let i = 0;
+  button.disabled = true;
 
-  function next() {
-
-    if (i < messages.length) {
-
-      status.textContent = messages[i++];
-
-      setTimeout(next, 1300);
-
-    } else {
-
-      car.classList.remove("flash");
-
-      car.textContent = "🚘🚪";
-
-      status.textContent = "Les portes s'ouvrent...";
-
-      setTimeout(() => {
-
-        document.getElementById("result").textContent =
-
-          "Tu dois offrir un cadeau à : " + recipient + " ! 🎁";
-
-        document.getElementById("reminder").classList.remove("hidden");
-
-        localStorage.setItem(storageKey, "revealed");
-
-      }, 1800);
-
-    }
-
-  }
-
-  next();
+  button.textContent = "🎄 Joyeux Noël !";
 
 }
 
